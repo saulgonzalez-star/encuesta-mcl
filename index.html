@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconocimiento colaboradores MCL</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#14182a;--mute:#5a6178;--line:#dfe3ee;--pri:#1d3fa8;--acc:#d9482f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px)}
+[hidden]{display:none!important}
+.top{background:var(--pri);color:#fff;padding:clamp(28px,5vw,52px) 0 clamp(56px,7vw,80px)}
+.top small{display:block;font-weight:700;opacity:.85;margin-bottom:8px}
+.top h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.05;font-weight:800;text-wrap:balance}
+.top p{margin:12px 0 0;max-width:58ch;opacity:.92}
+.rules{display:flex;flex-wrap:wrap;gap:8px 18px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;font-weight:500}
+.rules li::before{content:"✓ ";font-weight:800}
+main{margin-top:-36px;padding-bottom:130px}
+.status{background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px clamp(16px,3vw,24px);margin-bottom:12px;transition:border-color .2s}
+.q.done{border-color:var(--pri)}.q.err{border-color:var(--acc)}
+.qh{display:flex;gap:14px;align-items:flex-start}
+.n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bg);color:var(--pri);border:1px solid var(--line)}
+.q.done .n{background:var(--pri);color:#fff;border-color:var(--pri)}
+.q h2,.q h3{margin:4px 0 2px;font-size:19px;line-height:1.25;font-weight:800}
+.q .d{margin:0;color:var(--mute);font-size:15px}
+.f{margin:14px 0 0 50px;display:grid;gap:10px}
+@media(max-width:520px){.f{margin-left:0}}
+label{font-size:13px;font-weight:700;color:var(--mute)}
+select,textarea,input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.msg{font-size:13px;color:var(--acc);font-weight:700;display:none;margin:0}
+.q.err .msg{display:block}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 0}
+.bar .wrap{display:flex;align-items:center;gap:16px}
+.prog{flex:1}.prog b{font-size:14px}
+.track{height:8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);margin-top:6px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--pri);transition:width .3s}
+.btn{flex:none;font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:12px 22px;min-height:46px;background:var(--acc);color:#fff;cursor:pointer}
+.btn.pri{background:var(--pri)}
+.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,32px);margin-bottom:12px}
+.panel h2{margin:0 0 6px;font-size:clamp(26px,4vw,34px);line-height:1.1}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;font:inherit;font-weight:800;font-size:15px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+.link{background:none;border:0;font:inherit;font-size:14px;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 10px}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:clamp(28px,5vw,38px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:4px 10px;align-items:center;margin:8px 0;font-size:15px}
+.row .ct{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.row .bg{grid-column:1/-1;height:8px;border-radius:8px;background:var(--bg)}
+.row .bg i{display:block;height:100%;border-radius:8px;background:var(--line)}
+.row.win .bg i{background:var(--pri)}.row.win .nm{font-weight:800}
+.tag{font-size:12px;font-weight:800;color:var(--acc);margin-left:6px;white-space:nowrap}
+details{margin-top:8px;font-size:14px}summary{cursor:pointer;color:var(--pri);font-weight:700}
+details ul{margin:6px 0 0;padding-left:1.2em;color:var(--mute)}
+.empty{color:var(--mute);margin:0}
+.big{font-size:clamp(56px,10vw,88px);font-weight:800;line-height:1;color:var(--pri);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <small>MC Logística · Diciembre 2026</small>
+    <h1>Reconocimiento a nuestros colaboradores</h1>
+    <p>Elige al compañero o compañera que mejor representa cada categoría. Tu opinión ayuda a reconocer el esfuerzo de todo el equipo.</p>
+    <ul class="rules"><li>Encuesta anónima</li><li>No votes por ti</li><li>Una persona por categoría</li><li>Vota una sola vez</li></ul>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="status" id="status" role="alert" hidden></p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tVote" aria-selected="true" type="button">Votar</button>
+    <button class="tab" role="tab" id="tRes" aria-selected="false" type="button">Resultados</button>
+  </div>
+
+  <div id="voteView">
+    <form id="form" novalidate></form>
+    <section id="thanks" class="panel" hidden>
+      <h2>¡Gracias por votar!</h2>
+      <p>Tu voto quedó registrado. Gracias por participar.</p>
+      <div class="acts"><button class="btn ghost" type="button" id="next">Registrar otro voto (otra persona en este equipo)</button></div>
+    </section>
+  </div>
+
+  <section id="pinView" class="panel" hidden>
+    <h2>Resultados</h2>
+    <p>Escribe el PIN del organizador para ver los resultados.</p>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off">
+    <p class="msg" id="pinErr" style="display:none">PIN incorrecto.</p>
+    <div class="acts"><button class="btn pri" type="button" id="pinOk">Entrar</button></div>
+  </section>
+
+  <section id="resView" hidden></section>
+</main>
+
+<div class="bar" id="bar">
+  <div class="wrap">
+    <div class="prog"><b id="cnt">0 de 10 categorías</b><div class="track"><i id="fill"></i></div></div>
+    <button class="btn" type="submit" form="form" id="send">Enviar votos</button>
+  </div>
+</div>
+
+<script>
+{
+/* ====== CONFIGURACIÓN DE SUPABASE ======
+   Supabase → Project Settings → API (o "API Keys"):
+   SUPABASE_URL = "Project URL"      (ej. https://abcdxyz.supabase.co)
+   SUPABASE_KEY = clave "anon public" o "publishable" (NUNCA la "service_role" o "secret") */
+const SUPABASE_URL = "https://bhamxcqwsfiadtlemvnf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_TQGuD8Z7uvIw70wXqZo8Sw_JIVTEf90";
+/* ======================================= */
+
+const cats=[
+ ["El/La Mañanero(a)","Llega puntual todos los días, o antes de su hora."],
+ ["El/La Colaborador(a)","Siempre se ofrece a ayudar a sus compañeros con sus tareas."],
+ ["El/La Amigable","Se relaciona bien con todos y crea un buen ambiente."],
+ ["El/La Solucionador(a)","Resuelve problemas de distintas áreas con eficacia."],
+ ["El/La Más Educado(a)","Tiene buenos modales, no usa malas palabras y es respetuoso(a) con todos."],
+ ["El/La Solidario(a)","Toma en cuenta las necesidades de los demás y les da apoyo."],
+ ["El/La Innovador(a)","Propone ideas o soluciones diferentes ante cada situación."],
+ ["El/La Mejor Compañero(a) de Equipo","Integra a todos y lidera con el ejemplo."],
+ ["El/La Más Adaptable","Se ajusta con facilidad a distintos puestos y a situaciones difíciles."],
+ ["El/La Más Activo(a) en Redes de MCL","Interactúa, comparte y promueve el contenido de MCL en redes sociales."]
+];
+const groups=[["Administración", ["Carlos Enrique Burgos Fuentes", "Claudia Yamileth Amaya Avalos", "Cristopher Mauricio Ramos Murcia", "Gerson Adonai Guzman Sigaran", "Gilma Francisca Ardon Portillo", "Jorge Fernando Ventura Arevalo", "Jose Armando Martinez Cortez", "Ligia del Carmen Guadalupe Mendoza de Marroquin", "Lily Margarita Hernandez Sosa", "Monica Eunice Reyes Garcia", "Valeria Stephanie Ayala Mendoza", "Violeta Raquel Molina Molina", "Yolanda Lisset Sanchez Morales"]], ["Operaciones", ["Bryan Vladimir Hernandez Henriquez", "Carlos Ernesto Ramirez Rivera", "Hector Jose Chavez Martinez", "Jorge Alberto Abrego Valladares", "Jose Luis Perez Deodanes", "Nelson Ernesto Huezo Ortiz", "Ricardo Jose Cornejo Ayala", "Romeo Ernesto Peña Escobar", "Ronald Gustavo Rivera Salazar"]], ["Producción", ["Fabio Rodrigo Rivera Ventura", "Francisco David Nolasco Aguilar", "Gerson Lisandro Quinteros Angel", "Gustavo Enrique Torres Rustrian", "Jose Edenilson Lopez Garcia", "Josue Alejandro Mejia Garcia", "Josue Manuel Vasquez Lemus", "Manuel Antonio Alexander Flores Aragon", "Pedro Nicolas Paulino Gonzalez", "Raul Alfonso Zelaya Bran", "René Omar Flores Cedillos", "Walter Giovani Alvarado Reyes"]], ["Soporte técnico", ["Alberto Enrique Ferrufino Barahona", "Carlos Alberto Blanco Rivera", "Carlos Alfonso Martinez Otero", "Carlos Rene Pinto Molina", "Cristian Gustavo Alarcon Godoy", "Dennis Alexander Cortez Bolaños", "Ezequiel de Jesus Hernandez Rivera", "Katherine Gissel Alvarado Maravilla", "Manuel Enrique Martinez Jovel", "Mario Alberto Sanchez Ramirez", "Mario Edgardo Arevalo Diaz", "Melvin Adalberto Murcia Hernandez", "Nelson Steven Duran Flores", "Noé Escobar Benitez", "Oscar Antonio Cruz Galicia", "Saul Oswaldo Gonzalez Bonilla"]], ["Ventas", ["Braulio Eliezer Guerra Lopez", "Chelsea Daniela Figueroa Espinoza", "Cristian Ricardo Casco Orellana", "David Aaron Vasquez Moza", "Deybis Antonio Flamenco Gonzales", "Elizabeth Guadalupe Perez Herrera", "Fredy Anthony Ramirez Ramos", "Gloria Stefany Morales Mena", "Guillermo Alejandro Rivas Zapata", "Jacqueline Noemy Monge Osorio", "Josue David Carballo Escobar", "Julio Alonso Duran Martinez", "Karla Lisseth Anaya de Villalta", "Karolen Paola Romano Paz", "Luis Mario Criollo Guerrero", "Maria Jose Franco Avelar", "Maria del Rosario Herrera Castillo", "Salvador Alexander Andrade Granados", "Stephanie Paola Toledo Ayala"]]];
+const TOTAL=groups.reduce((a,[,ns])=>a+ns.length,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const $=id=>document.getElementById(id);
+const form=$('form'),bar=$('bar'),status=$('status'),send=$('send');
+const sel=i=>$('s'+i),rea=i=>$('r'+i);
+const warn=t=>{status.textContent=t;status.hidden=!t};
+const BASE=SUPABASE_URL.replace(/\/+$/,'');
+const configured=/^https:\/\//.test(BASE)&&!/PEGA_AQUI/.test(SUPABASE_KEY);
+if(!configured)warn('Falta configurar Supabase (SUPABASE_URL y SUPABASE_KEY al inicio del código). Los votos no se pueden enviar todavía.');
+const headers=()=>{const h={'apikey':SUPABASE_KEY,'Content-Type':'application/json'};if(SUPABASE_KEY.startsWith('eyJ'))h['Authorization']='Bearer '+SUPABASE_KEY;return h};
+const api=async(path,body,extra)=>{
+ const r=await fetch(BASE+'/rest/v1/'+path,{method:'POST',headers:{...headers(),...(extra||{})},body:JSON.stringify(body)});
+ if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error(m||('Error '+r.status))}
+ return r.status===204||r.status===201?null:r.json();
+};
+
+/* Formulario */
+const opts='<option value="">Selecciona un colaborador…</option>'+groups.map(([g,ns])=>`<optgroup label="${esc(g)}">${ns.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`).join('');
+form.innerHTML=cats.map(([t,d],i)=>`
+ <div class="q" id="q${i}">
+  <div class="qh"><div class="n">${i+1}</div><div><h2>${esc(t)}</h2><p class="d">${esc(d)}</p></div></div>
+  <div class="f">
+   <div><label for="s${i}">Mi elección *</label><select id="s${i}" required>${opts}</select></div>
+   <div><label for="r${i}">¿Por qué lo/la eliges? (opcional)</label><textarea id="r${i}" rows="1" maxlength="300" placeholder="Un ejemplo o motivo breve"></textarea></div>
+   <p class="msg">Elige a una persona para esta categoría.</p>
+  </div>
+ </div>`).join('');
+const upd=()=>{let n=0;cats.forEach((_,i)=>{const v=sel(i).value,q=$('q'+i);q.classList.toggle('done',!!v);if(v){n++;q.classList.remove('err')}});$('cnt').textContent=`${n} de ${cats.length} categorías`;$('fill').style.width=(n/cats.length*100)+'%'};
+form.addEventListener('change',upd);
+
+const resetVote=()=>{form.reset();cats.forEach((_,i)=>$('q'+i).classList.remove('err'));upd();$('thanks').hidden=true;form.hidden=false;bar.hidden=false;window.scrollTo({top:0})};
+$('next').addEventListener('click',resetVote);
+
+form.addEventListener('submit',async e=>{
+ e.preventDefault();
+ let first=null;
+ cats.forEach((_,i)=>{if(!sel(i).value){$('q'+i).classList.add('err');first=first||$('q'+i)}});
+ if(first){first.scrollIntoView({behavior:'smooth',block:'center'});first.querySelector('select').focus({preventScroll:true});return}
+ if(!configured){warn('Falta configurar Supabase. Avisa al organizador.');window.scrollTo({top:0,behavior:'smooth'});return}
+ send.disabled=true;send.textContent='Enviando…';
+ try{
+  await api('votos',{elecciones:cats.map((_,i)=>sel(i).value),motivos:cats.map((_,i)=>rea(i).value.trim().slice(0,300))},{'Prefer':'return=minimal'});
+  warn('');
+  form.hidden=true;bar.hidden=true;$('thanks').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
+ }catch(err){
+  warn('No se pudo enviar tu voto. Revisa tu conexión a internet e intenta de nuevo. ('+err.message+')');window.scrollTo({top:0,behavior:'smooth'});
+ }finally{send.disabled=false;send.textContent='Enviar votos'}
+});
+
+/* Pestañas */
+let pinOk='',poll=null;
+const tab=res=>{
+ $('tVote').setAttribute('aria-selected',!res);$('tRes').setAttribute('aria-selected',res);
+ $('voteView').hidden=res;bar.hidden=res||form.hidden;
+ if(res){if(pinOk){$('pinView').hidden=true;$('resView').hidden=false;refresh()}else{$('pinView').hidden=false;$('resView').hidden=true;$('pin').focus()}}
+ else{$('pinView').hidden=true;$('resView').hidden=true;clearInterval(poll);poll=null}
+};
+$('tVote').addEventListener('click',()=>tab(false));
+$('tRes').addEventListener('click',()=>tab(true));
+
+const tryPin=async()=>{
+ const v=$('pin').value;if(!v)return;
+ $('pinErr').style.display='none';$('pinOk').disabled=true;
+ try{const data=await api('rpc/resultados',{p_pin:v});pinOk=v;$('pinView').hidden=true;$('resView').hidden=false;renderRes(data||[]);startPoll()}
+ catch(err){$('pinErr').textContent=/PIN/i.test(err.message)?'PIN incorrecto.':'No se pudo conectar: '+err.message;$('pinErr').style.display='block'}
+ finally{$('pinOk').disabled=false}
+};
+$('pinOk').addEventListener('click',tryPin);
+$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')tryPin()});
+const refresh=async()=>{try{renderRes((await api('rpc/resultados',{p_pin:pinOk}))||[])}catch(e){const n=$('note');if(n)n.textContent='No se pudo actualizar: '+e.message}};
+const startPoll=()=>{clearInterval(poll);poll=setInterval(()=>{if(!document.hidden&&!$('resView').hidden)refresh()},20000)};
+
+const csvCell=s=>'"'+String(s).replace(/"/g,'""')+'"';
+let votes=[];
+const renderRes=data=>{
+ votes=Array.isArray(data)?data.filter(d=>d&&Array.isArray(d.elecciones)):[];
+ const n=votes.length;
+ const blocks=cats.map(([t],i)=>{
+  const c=new Map(),why=[];
+  votes.forEach(d=>{const v=d.elecciones[i];if(typeof v!=='string'||!v)return;c.set(v,(c.get(v)||0)+1);const r=Array.isArray(d.motivos)?d.motivos[i]:'';if(typeof r==='string'&&r)why.push([v,r])});
+  const top=[...c].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5);
+  const max=top[0]?.[1]||0,ties=top.filter(x=>x[1]===max).length;
+  return {t,top,max,ties,why};
+ });
+ const openD=[...document.querySelectorAll('#resView details[open]')].map(d=>d.dataset.i);
+ $('resView').innerHTML=`
+  <div class="sum">
+   <div class="kpi"><b>${n}</b><span>votos recibidos</span></div>
+   <div class="kpi"><b>${TOTAL?Math.round(n/TOTAL*100):0}%</b><span>de ${TOTAL} colaboradores</span></div>
+  </div>
+  <div class="acts" style="margin:0 0 14px">
+   <button class="btn pri" type="button" id="csv">Descargar CSV</button>
+   <button class="btn ghost" type="button" id="copy">Copiar resultados</button>
+   <button class="btn ghost" type="button" id="upd">Actualizar</button>
+  </div>
+  <p class="empty" id="note" role="status" style="margin:-4px 0 12px;font-size:14px">Se actualiza solo cada 20 segundos. Última actualización: ${new Date().toLocaleTimeString('es-SV')}</p>
+  ${blocks.map((b,i)=>`<div class="q"><div class="qh"><div class="n">${i+1}</div><div style="flex:1"><h3>${esc(b.t)}</h3>
+   ${b.top.length?b.top.map(([nm,k])=>`<div class="row${k===b.max?' win':''}"><span class="nm">${esc(nm)}${k===b.max?`<span class="tag">${b.ties>1?'Empate':'Ganador(a)'}</span>`:''}</span><span class="ct">${k}</span><span class="bg"><i style="width:${k/b.max*100}%"></i></span></div>`).join(''):'<p class="empty">Aún no hay votos.</p>'}
+   ${b.why.length?`<details data-i="${i}"${openD.includes(String(i))?' open':''}><summary>Motivos (${b.why.length})</summary><ul>${b.why.map(([nm,r])=>`<li><strong>${esc(nm)}:</strong> ${esc(r)}</li>`).join('')}</ul></details>`:''}
+  </div></div></div>`).join('')}`;
+ $('upd').addEventListener('click',refresh);
+ $('csv').addEventListener('click',()=>{
+  const head=['Fecha',...cats.flatMap(([t])=>[t,'Motivo – '+t])];
+  const rows=votes.map(d=>[d.creado?new Date(d.creado).toLocaleString('es-SV'):'',...cats.flatMap((_,i)=>[d.elecciones[i]||'',(d.motivos||[])[i]||''])]);
+  const csv='\ufeff'+[head,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='votos_reconocimiento_MCL.csv';document.body.appendChild(a);a.click();a.remove();
+ });
+ $('copy').addEventListener('click',async()=>{
+  const txt=`Resultados – Reconocimiento a colaboradores MCL\nVotos: ${n} de ${TOTAL}\n\n`+blocks.map((b,i)=>`${i+1}. ${b.t}: `+(b.top.length?b.top.filter(x=>x[1]===b.max).map(x=>`${x[0]} (${x[1]})`).join(' / ')+(b.ties>1?' – empate':''):'sin votos')).join('\n');
+  try{await navigator.clipboard.writeText(txt);$('note').textContent='Resultados copiados.'}catch(e){$('note').textContent='No se pudo copiar.'}
+ });
+};
+upd();
+}
+</script>
+</body>
+</html>
