@@ -181,6 +181,7 @@ form.addEventListener('submit',async e=>{
   await api('votos',{elecciones:cats.map((_,i)=>sel(i).value),motivos:cats.map((_,i)=>rea(i).value.trim().slice(0,300))},{'Prefer':'return=minimal'});
   warn('');
   form.hidden=true;bar.hidden=true;$('thanks').hidden=false;window.scrollTo({top:0,behavior:'smooth'});
+     try{localStorage.setItem('mcl-voto-2026','1')}catch(e){};$('next').hidden=true;
  }catch(err){
   warn('No se pudo enviar tu voto. Revisa tu conexión a internet e intenta de nuevo. ('+err.message+')');window.scrollTo({top:0,behavior:'smooth'});
  }finally{send.disabled=false;send.textContent='Enviar votos'}
@@ -251,6 +252,7 @@ const renderRes=data=>{
  });
 };
 upd();
+  try{if(localStorage.getItem('mcl-voto-2026')){form.hidden=true;bar.hidden=true;$('thanks').hidden=false;$('thanks').querySelector('p').textContent='Ya registraste tu voto desde este equipo. ¡Gracias por participar!';$('next').hidden=true}}catch(e){}
 }
 </script>
 </body>
